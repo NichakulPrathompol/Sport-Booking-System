@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}หน้าแรก - Sport Booking System (ระบบจองสนามกีฬา){% endblock %}
+
+{% block content %}
+<!-- Hero Section (Figure 4.2) -->
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Sport Booking System</h1>
+        <p class="hero-subtitle">
+            ระบบจองสนามกีฬาออนไลน์<br>
+            เลือกสนาม ตรวจสอบเวลาว่าง และจองได้ทันที
+        </p>
+        <div class="hero-buttons">
+            <a href="{% url 'facilities' %}" class="btn btn-primary btn-lg px-4 shadow">
+                <i class="bi bi-grid-fill me-2"></i>ดูสนามทั้งหมด
+            </a>
+            <a href="{% url 'my_bookings' %}" class="btn btn-light text-primary btn-lg px-4 shadow">
+                <i class="bi bi-calendar2-check-fill me-2"></i>รายการจองของฉัน
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Highlights (Figure 4.2) -->
+<div class="container py-4 mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper feature-icon-1">
+                    <i class="bi bi-trophy"></i>
+                </div>
+                <h4 class="fw-bold mb-2">เลือกสนาม</h4>
+                <p class="text-muted mb-0">มีทั้งสนามฟุตบอล ฟุตซอล และแบดมินตัน ให้บริการพร้อมอุปกรณ์มาตรฐาน</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper feature-icon-2">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <h4 class="fw-bold mb-2">เลือกช่วงเวลา</h4>
+                <p class="text-muted mb-0">ระบบกำหนด Time Slot ชัดเจน 10:00 - 20:00 สะดวก รวดเร็ว ไม่สับสน</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper feature-icon-3">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <h4 class="fw-bold mb-2">จองได้ทันที</h4>
+                <p class="text-muted mb-0">ระบบตรวจสอบเวลาว่างอัตโนมัติ ป้องกันการจองซ้ำซ้อนอย่างแม่นยำ</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

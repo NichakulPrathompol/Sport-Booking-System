@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Booking - จองสนามกีฬา{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="booking-form-card">
+        <!-- Header (Figures 4.16, 4.17, 4.18) -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h3 class="fw-bold mb-1">Create Booking</h3>
+                <p class="text-muted mb-0">
+                    Unit: <strong>{{ unit.label }}</strong> ({{ facility.name }})
+                </p>
+            </div>
+            <a href="{% url 'facility_detail' facility.id %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> กลับ
+            </a>
+        </div>
+
+        <form method="POST" id="bookingForm">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <div><i class="bi bi-exclamation-circle me-1"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                    <label for="id_date" class="form-label fw-semibold">
+                        <i class="bi bi-calendar-date me-1 text-primary"></i> Date (วันที่)
+                    </label>
+                    <input type="date" name="date" id="id_date" class="form-control form-control-lg" value="{{ form.date.value|date:'Y-m-d'|default:initial_date|date:'Y-m-d' }}" required>
+                    {% if form.date.errors %}
+                        <div class="text-danger small mt-1">{{ form.date.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-5">
+                    <label for="id_players" class="form-label fw-semibold">
+                        <i class="bi bi-people me-1 text-primary"></i> Players (จำนวนผู้เล่น)
+                    </label>
+                    <input type="number" name="players" id="id_players" class="form-control form-control-lg" min="1" max="50" value="{{ form.players.value|default:1 }}" required>
+                    {% if form.players.errors %}
+                        <div class="text-danger small mt-1">{{ form.players.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="id_time_slot" class="form-label fw-semibold">
+                    <i class="bi bi-clock me-1 text-primary"></i> Time slot (10:00 - 20:00)
+                </label>
+                <select name="time_slot" id="id_time_slot" class="form-select form-select-lg" required>
+                    {% for val, label in form.fields.time_slot.choices %}
+                        <option value="{{ val }}" {% if "(Booked)" in label %}disabled class="text-danger bg-light"{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text text-muted small mt-1">
+                    <i class="bi bi-info-circle me-1"></i> ช่องที่ถูกจองแล้วจะมีระบุ <code>(Booked)</code> เพื่อป้องกันการจองซ้ำ
+                </div>
+                {% if form.time_slot.errors %}
+                    <div class="text-danger small mt-1">{{ form.time_slot.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="d-grid gap-2 pt-2">
+                <button type="submit" class="btn btn-success btn-lg fw-bold py-3 shadow">
+                    <i class="bi bi-check2-circle me-2"></i> Book Now
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Dynamically reload slots when date changes
+    const dateInput = document.getElementById('id_date');
+    const slotSelect = document.getElementById('id_time_slot');
+
+    if (dateInput && slotSelect) {
+        dateInput.addEventListener('change', function() {
+            const selectedDate = this.value;
+            if (!selectedDate) return;
+
+            slotSelect.disabled = true;
+            fetch(`/api/slots/{{ unit.id }}/?date=${selectedDate}`)
+                .then(response => response.json())
+                .then(data => {
+                    slotSelect.innerHTML = '';
+                    data.slots.forEach(slot => {
+                        const opt = document.createElement('option');
+                        opt.value = slot.value;
+                        opt.textContent = slot.label;
+                        if (slot.is_booked) {
+                            opt.disabled = true;
+                            opt.className = 'text-danger bg-light';
+                        }
+                        slotSelect.appendChild(opt);
+                    });
+                    slotSelect.disabled = false;
+                })
+                .catch(err => {
+                    console.error('Error fetching slots:', err);
+                    slotSelect.disabled = false;
+                });
+        });
+    }
+</script>
+{% endblock %}

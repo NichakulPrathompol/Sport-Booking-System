@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ facility.name }} - ตารางเวลาและการจองสนาม{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header (Figures 4.4 - 4.15) -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-1">{{ facility.name }}</h2>
+            <p class="text-muted mb-0">เลือกวันที่เพื่อดูตารางว่าง และกดจองตามคอร์ท/สนาม</p>
+        </div>
+        <a href="{% url 'facilities' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> กลับไปรายการสนาม
+        </a>
+    </div>
+
+    <!-- Date Selection Form (Figures 4.5, 4.9, 4.13) -->
+    <div class="card shadow-sm border-0 mb-4 p-3 bg-white rounded-3">
+        <form method="GET" class="row g-3 align-items-center">
+            <div class="col-auto">
+                <label for="date-select" class="col-form-label fw-semibold text-muted">
+                    <i class="bi bi-calendar-event me-1"></i> Select date:
+                </label>
+            </div>
+            <div class="col-auto">
+                <input type="date" id="date-select" name="date" value="{{ target_date_str }}" class="form-control">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-search me-1"></i> ดูตารางว่าง
+                </button>
+            </div>
+            <div class="col-auto ms-auto">
+                <span class="badge bg-info text-dark p-2 px-3 fs-6 fw-normal">
+                    <i class="bi bi-calendar-check me-1"></i> กำลังดูวันที่: <strong>{{ target_date_str }}</strong>
+                </span>
+            </div>
+        </form>
+    </div>
+
+    <!-- Units & Availability (Figures 4.6, 4.7, 4.10, 4.11, 4.14, 4.15) -->
+    <div class="row g-4">
+        {% for item in units_data %}
+        <div class="{% if facility.type == 'BADMINTON' %}col-md-4{% else %}col-12{% endif %}">
+            <div class="unit-card h-100">
+                <div class="unit-card-header">
+                    <div>
+                        <h4 class="fw-bold mb-0 text-primary">{{ item.unit.label }}</h4>
+                        <span class="text-muted small">Unit No: {{ item.unit.unit_no }}</span>
+                    </div>
+                    <div>
+                        <a href="{% url 'create_booking' item.unit.id %}?date={{ target_date_str }}" class="btn btn-success px-4 fw-medium shadow-sm">
+                            <i class="bi bi-calendar-plus me-1"></i> จอง
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted fw-semibold small">Bookings on {{ target_date_str }}</span>
+                        {% if not item.has_bookings %}
+                            <span class="status-badge badge-available">
+                                <i class="bi bi-check-circle-fill me-1"></i> Available
+                            </span>
+                        {% else %}
+                            <span class="status-badge badge-booked">
+                                <i class="bi bi-clock-fill me-1"></i> มีรายการจอง
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if not item.has_bookings %}
+                        <div class="empty-booking-alert text-center py-3">
+                            <i class="bi bi-check2-circle fs-5 me-1"></i> ว่างทั้งวัน (ยังไม่มีการจอง)
+                        </div>
+                    {% else %}
+                        <div class="booked-list mt-2">
+                            {% for b in item.bookings %}
+                                <div class="booked-slot-item">
+                                    <div>
+                                        <i class="bi bi-clock me-1 text-danger"></i>
+                                        <strong>{{ b.start_time|time:"H:i" }} - {{ b.end_time|time:"H:i" }}</strong>
+                                        <span class="text-muted small ms-2">({{ b.user.username }})</span>
+                                    </div>
+                                    <span class="badge bg-danger">Booked</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Schedule breakdown accordion / visual bar -->
+                <div class="mt-3 pt-2 border-top">
+                    <button class="btn btn-sm btn-link text-decoration-none text-secondary p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSlots{{ item.unit.id }}">
+                        <i class="bi bi-eye me-1"></i> ดูช่วงเวลาทั้งวัน (10:00 - 20:00)
+                    </button>
+                    <div class="collapse mt-2" id="collapseSlots{{ item.unit.id }}">
+                        <div class="list-group list-group-flush small">
+                            {% for slot in item.slots %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center py-1 px-2 {% if slot.is_booked %}bg-light text-muted{% endif %}">
+                                    <span>{{ slot.label }}</span>
+                                    {% if slot.is_booked %}
+                                        <span class="badge bg-secondary">จองแล้ว ({{ slot.booking.user.username }})</span>
+                                    {% else %}
+                                        <span class="badge bg-success-subtle text-success">ว่าง</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

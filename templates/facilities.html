@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Facilities - รายการสนามกีฬา{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header (Figure 4.3) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1">Facilities</h2>
+            <p class="text-muted mb-0">เลือกประเภทสนามกีฬาเพื่อตรวจสอบตารางเวลาว่างและทำรายการจอง</p>
+        </div>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> กลับหน้าแรก
+        </a>
+    </div>
+
+    <!-- Facilities Grid (Figure 4.3) -->
+    <div class="row g-4">
+        {% for facility in facilities %}
+        <div class="col-md-4">
+            <div class="facility-card h-100">
+                <div class="facility-img-wrapper">
+                    {% if facility.type == 'FOOTBALL' %}
+                        <img src="{% static 'images/football.jpg' %}" alt="Football Field">
+                    {% elif facility.type == 'FUTSAL' %}
+                        <img src="{% static 'images/futsal.jpg' %}" alt="Futsal Field">
+                    {% elif facility.type == 'BADMINTON' %}
+                        <img src="{% static 'images/badminton.jpg' %}" alt="Badminton Courts">
+                    {% else %}
+                        <img src="{% static 'images/stadium_hero.jpg' %}" alt="{{ facility.name }}">
+                    {% endif %}
+                </div>
+                <div class="facility-card-body">
+                    <h4 class="fw-bold mb-2">{{ facility.name }}</h4>
+                    <p class="text-muted small mb-2">
+                        <span class="badge bg-light text-dark border">ประเภท: {{ facility.type }}</span>
+                    </p>
+                    <p class="text-muted small mb-4">
+                        <i class="bi bi-layers me-1"></i> จำนวนหน่วย: <strong>{{ facility.unit_count }}</strong>
+                    </p>
+                    <div class="mt-auto">
+                        <a href="{% url 'facility_detail' facility.id %}" class="btn btn-primary w-100 py-2 fw-medium">
+                            ดูรายละเอียด
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">ยังไม่มีข้อมูลสนามกีฬาในระบบ</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
